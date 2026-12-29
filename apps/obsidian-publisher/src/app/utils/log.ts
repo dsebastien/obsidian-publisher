@@ -17,6 +17,14 @@ export const log = (
   level?: LogLevel,
   ...data: unknown[]
 ): void => {
+  if (
+    process.env.NODE_ENV === 'production' &&
+    level !== 'warn' &&
+    level !== 'error'
+  ) {
+    return;
+  }
+
   const logMessage = `${LOG_PREFIX} ${message}`;
   switch (level) {
     case 'debug':

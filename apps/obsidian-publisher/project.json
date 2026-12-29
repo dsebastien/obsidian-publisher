@@ -5,6 +5,7 @@
   "targets": {
     "build": {
       "executor": "./tools/executors/esbuild:esbuild",
+      "inputs": ["default", "^default", { "env": "NODE_ENV" }],
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/obsidian-publisher",
