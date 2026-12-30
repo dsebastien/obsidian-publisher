@@ -79,6 +79,8 @@ Not ready for prime time...
 
 - Images
   - Once enabled and properly configured, the Cloudinary integration uploads all embedded images and replaces the embed links by `<img>` tags
+- File attachments
+  - Local attachment embeds such as `![[report.pdf]]` are omitted from the published post. They remain in your note.
 - New posts (detected when there is no "opublisher_ghost_id" or "opublisher_medium_id")
   - Create the post
   - Save the id in YAML front matter
