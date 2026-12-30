@@ -57,6 +57,24 @@ export const OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_UPDATED_AT =
   'opublisher_ghost_updated_at';
 
 /**
+ * Front matter key for Ghost newsletter slug
+ */
+export const OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_NEWSLETTER_SLUG =
+  'opublisher_ghost_newsletter_slug';
+
+/**
+ * Front matter key for Ghost newsletter segment
+ */
+export const OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_NEWSLETTER_SEGMENT =
+  'opublisher_ghost_newsletter_segment';
+
+/**
+ * Front matter key for Ghost newsletter-only flag
+ */
+export const OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_NEWSLETTER_ONLY =
+  'opublisher_ghost_newsletter_only';
+
+/**
  * Front matter key for note hash
  */
 export const OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_NOTE_HASH = 'opublisher_hash';

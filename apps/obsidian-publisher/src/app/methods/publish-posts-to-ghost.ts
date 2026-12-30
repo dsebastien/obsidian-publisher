@@ -16,8 +16,10 @@ import { log } from '../utils/log';
 import {
   GhostAdminApiMakeRequestOptions,
   GhostPost,
+  GhostPostCreationResponse,
 } from '@tryghost/admin-api';
 import { mapRawPostToGhostPost } from './map-raw-post-to-ghost-post';
+import { buildGhostPostQueryParams } from './build-ghost-post-query-params';
 import { assertUnreachable } from '../utils/assert-unreachable.fn';
 import GhostAdminApi = require('@tryghost/admin-api');
 
@@ -178,12 +180,30 @@ export const publishToGhost = async (
     );
 
     if (!DEBUG_SKIP_GHOST_PUBLISH_ACTION) {
+      const queryParams = buildGhostPostQueryParams(post.metadata);
+
       switch (post.publishAction) {
         case 'publish':
           try {
-            const createdPost = await ghostApi.posts.add(ghostPost, {
-              source: 'html', // Tell the API to use HTML as the content source, instead of mobiledoc, as we convert Markdown to HTML
-            });
+            let createdPost: GhostPostCreationResponse;
+            if (queryParams.newsletter) {
+              // Ghost requires creating a draft first and then publishing/scheduling via edit
+              // so that the newsletter query parameters trigger email delivery.
+              const createdDraft = await ghostApi.posts.add(
+                { ...ghostPost, status: 'draft' },
+                { source: 'html' }
+              );
+              createdPost = await ghostApi.posts.edit(
+                {
+                  ...ghostPost,
+                  id: createdDraft.id,
+                  updated_at: createdDraft.updated_at,
+                },
+                queryParams
+              );
+            } else {
+              createdPost = await ghostApi.posts.add(ghostPost, queryParams);
+            }
 
             if (DEBUG_TRACE_GHOST_PUBLISHING) {
               log(`Created Ghost post`, 'debug', createdPost);
@@ -225,9 +245,10 @@ export const publishToGhost = async (
           break;
         case 'update':
           try {
-            const updatedPost = await ghostApi.posts.edit(ghostPost, {
-              source: 'html', // Tell the API to use HTML as the content source, instead of mobiledoc, as we convert Markdown to HTML
-            });
+            const updatedPost = await ghostApi.posts.edit(
+              { ...ghostPost },
+              queryParams
+            );
 
             const postId = updatedPost.id;
             if (DEBUG_TRACE_GHOST_PUBLISHING) {
