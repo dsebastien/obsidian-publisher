@@ -8,6 +8,8 @@ Not ready for prime time...
 
 ## Usage
 
+Switch on a service to edit its settings. The plugin saves incomplete entries as a draft and enables the service once all its fields are valid. Switching a service off keeps its saved values.
+
 ### Cloudinary
 
 The [Cloudinary](https://cloudinary.com/) integration enables uploading images embedded in your notes to Cloudinary, and replacing the embeds with images pointing to Cloudinary. This integration, combined with the other ones enables publishing notes containing images as blog posts. If you don't enable this integration, then image embeds will remain as is: `![[Foo.png]]`.
