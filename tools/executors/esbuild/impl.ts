@@ -25,7 +25,7 @@ export interface ESBuildExecutorOptions {
 
 export default async function esbuildExecutor(
   options: ESBuildExecutorOptions,
-  _context: ExecutorContext
+  context: ExecutorContext
 ): Promise<{ success: boolean }> {
   if (options.logLevel === 'verbose') {
     console.info('esbuild executor');
@@ -33,6 +33,9 @@ export default async function esbuildExecutor(
     console.info('Current folder: ', cwd());
     console.info(`Executing esbuild`);
   }
+  const production =
+    context.configurationName === 'production' ||
+    process.env.NODE_ENV === 'production';
   let success = true;
   try {
     const buildResult = await build({
@@ -42,6 +45,11 @@ export default async function esbuildExecutor(
       entryPoints: [options.main],
       bundle: true,
       platform: 'node',
+      define: {
+        'process.env.NODE_ENV': JSON.stringify(
+          production ? 'production' : 'development'
+        ),
+      },
       external: [
         'obsidian',
         'electron',
