@@ -23,7 +23,7 @@ export const mapRawPostToGhostPost = (
   excerpt: post.metadata.excerpt,
   custom_excerpt: post.metadata.excerpt,
   status: post.metadata.status,
-  email_only: false,
+  email_only: post.metadata.ghostNewsletterOnly ?? false,
   featured: false,
   visibility: 'public',
   html: htmlContent,

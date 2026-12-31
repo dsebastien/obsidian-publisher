@@ -37,6 +37,9 @@ import {
   NOTICE_TIMEOUT,
   OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_EXCERPT,
   OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_ID,
+  OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_NEWSLETTER_ONLY,
+  OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_NEWSLETTER_SEGMENT,
+  OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_NEWSLETTER_SLUG,
   OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_UPDATED_AT,
   OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_URL,
   OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_NOTE_HASH,
@@ -45,6 +48,7 @@ import {
   OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_TAGS,
   OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_TITLE,
 } from '../constants';
+import { extractGhostNewsletterMetadata } from './extract-ghost-newsletter-metadata';
 import { assertUnreachable } from '../utils/assert-unreachable.fn';
 import produce from 'immer';
 import { isValidCloudinaryConfiguration } from './is-valid-cloudinary-configuration';
@@ -295,6 +299,27 @@ export const publishPosts = async (
       ) || '';
     if (DEBUG_TRACE_PUBLISHING_PREPARATION) {
       log(`Ghost post updated at`, 'debug', ghostPostUpdatedAt);
+    }
+
+    const { ghostNewsletterSlug, ghostNewsletterSegment, ghostNewsletterOnly } =
+      extractGhostNewsletterMetadata(
+        parseFrontMatterEntry(
+          frontMatter,
+          OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_NEWSLETTER_SLUG
+        ),
+        parseFrontMatterEntry(
+          frontMatter,
+          OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_NEWSLETTER_SEGMENT
+        ),
+        parseFrontMatterEntry(
+          frontMatter,
+          OBSIDIAN_PUBLISHER_FRONT_MATTER_KEY_GHOST_NEWSLETTER_ONLY
+        )
+      );
+    if (DEBUG_TRACE_PUBLISHING_PREPARATION) {
+      log(`Ghost newsletter slug`, 'debug', ghostNewsletterSlug);
+      log(`Ghost newsletter segment`, 'debug', ghostNewsletterSegment);
+      log(`Ghost newsletter only`, 'debug', ghostNewsletterOnly);
     }
 
     // By default, we publish
@@ -637,6 +662,9 @@ export const publishPosts = async (
         slug,
         tags,
         status,
+        ghostNewsletterSlug,
+        ghostNewsletterSegment,
+        ghostNewsletterOnly,
       },
       frontMatter,
       publishAction: actionToPerform,

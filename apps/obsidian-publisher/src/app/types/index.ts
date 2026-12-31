@@ -47,6 +47,9 @@ export interface OPublisherPostMetadata {
   excerpt: string;
   slug: string;
   status: OPublisherPostStatus;
+  ghostNewsletterSlug?: string;
+  ghostNewsletterSegment?: string;
+  ghostNewsletterOnly?: boolean;
 }
 
 export interface OPublisherRawPost {
