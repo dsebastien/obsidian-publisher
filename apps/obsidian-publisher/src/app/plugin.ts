@@ -4,8 +4,16 @@ import { publishPosts } from './methods/publish-posts';
 import { OPublisherSettingTab } from './settingTab';
 import produce from 'immer';
 import { log } from './utils/log';
+import { isValidCloudinaryConfiguration } from './methods/is-valid-cloudinary-configuration';
+import { isValidGhostConfiguration } from './methods/is-valid-ghost-configuration';
 
 const publishActionText = 'Publish or update posts';
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
 
 export class OPublisherPlugin extends Plugin {
   /**
@@ -48,19 +56,35 @@ export class OPublisherPlugin extends Plugin {
    */
   async loadSettings() {
     log('Loading settings', 'debug');
-    let loadedSettings = (await this.loadData()) as OPublisherSettings;
+    const data = asRecord(await this.loadData());
+    const ghost = asRecord(data.ghostSettings);
+    const cloudinary = asRecord(data.cloudinarySettings);
 
-    if (!loadedSettings) {
-      log('Using default settings', 'debug');
-      loadedSettings = DEFAULT_SETTINGS;
-    }
+    this.settings = produce(DEFAULT_SETTINGS, (draft) => {
+      draft.automaticPublication = data.automaticPublication === true;
 
-    this.settings = produce(this.settings, (draft) => {
-      draft.automaticPublication = loadedSettings.automaticPublication;
-      draft.ghostSettings = loadedSettings.ghostSettings;
-      draft.cloudinarySettings = loadedSettings.cloudinarySettings;
+      // Keep partially filled settings editable, but never enable an invalid service.
+      for (const key of ['apiUrl', 'baseUrl', 'adminToken'] as const) {
+        const value = ghost[key];
+        if (typeof value === 'string') draft.ghostSettings[key] = value;
+      }
+      if (ghost.enabled === true) {
+        draft.ghostSettings.enabled = isValidGhostConfiguration(
+          draft.ghostSettings
+        );
+      }
+
+      for (const key of ['cloudName', 'apiKey', 'apiSecret'] as const) {
+        const value = cloudinary[key];
+        if (typeof value === 'string') draft.cloudinarySettings[key] = value;
+      }
+      if (cloudinary.enabled === true) {
+        draft.cloudinarySettings.enabled = isValidCloudinaryConfiguration(
+          draft.cloudinarySettings
+        );
+      }
     });
-    log(`Settings loaded`, 'debug', loadedSettings);
+    log('Settings loaded', 'debug');
   }
 
   /**
