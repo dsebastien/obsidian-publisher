@@ -25,6 +25,7 @@ import {
 import { log, LOG_PREFIX, LOG_SEPARATOR } from '../utils/log';
 import { publishToGhost } from './publish-posts-to-ghost';
 import { stripYamlFrontMatter } from '../utils/strip-yaml-frontmatter';
+import { stripFileEmbeds } from '../utils/strip-file-embeds';
 import { isValidOPublisherPostStatus } from './is-valid-opublisher-post-status';
 import { isValidOPublisherPostSlug } from './is-valid-opublisher-post-slug';
 import { isValidGhostConfiguration } from './is-valid-ghost-configuration';
@@ -183,7 +184,9 @@ export const publishPosts = async (
     }
 
     // Read from disk to avoid working with stale data
-    let content = await vault.read(file);
+    let noteContent = await vault.read(file);
+    // Apply cache offsets before image replacement or front matter removal.
+    let content = stripFileEmbeds(noteContent, embedsMetadata);
 
     if (DEBUG_TRACE_PUBLISHING_PREPARATION) {
       log(`Contents`, 'debug', content);
@@ -386,7 +389,7 @@ export const publishPosts = async (
         );
       }
 
-      await successfullyUploadedImageEmbeds.forEach((value, key, _map) => {
+      successfullyUploadedImageEmbeds.forEach((value, key) => {
         if (DEBUG_TRACE_PUBLISHING_PREPARATION) {
           log(
             'Updating content for successfully uploaded image embed',
@@ -395,12 +398,14 @@ export const publishPosts = async (
           );
         }
         // Replace the existing image file embed with a link to the image that was uploaded to Cloudinary
-        content = content.replaceAll(
-          `![[${key}]]`,
-          `<img src="${value.url}" />`
-        );
-        vault.modify(file, content);
+        const original = `![[${key}]]`;
+        const image = `<img src="${value.url}" />`;
+        content = content.replaceAll(original, image);
+        noteContent = noteContent.replaceAll(original, image);
       });
+      if (successfullyUploadedImageEmbeds.size) {
+        await vault.modify(file, noteContent);
+      }
     }
 
     content = stripYamlFrontMatter(content);

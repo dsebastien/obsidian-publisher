@@ -86,7 +86,7 @@ export const DEBUG_SKIP_GHOST_PUBLISH_ACTION = true;
  * WARNING: With /gmi, the regex is stateful, and lastIndex must be reset each time
  */
 export const IMAGE_REGEX =
-  /(?<filename>.*)\.(?<extension>png|webp|jpg|jpeg|gif|bmp|svg)/gim;
+  /(?<filename>.*)\.(?<extension>png|webp|jpg|jpeg|gif|bmp|svg)(?=$|[?#])/gim;
 /**
  * Regex that can be used to extract embedded images
  * WARNING: With /gmi, the regex is stateful, and lastIndex must be reset each time
